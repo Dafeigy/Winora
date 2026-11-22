@@ -229,11 +229,15 @@
                 <span>{{ $t('auth.orContinueWith') }}</span>
               </div>
 
-              <t-button v-if="oidcEnabled" theme="default" size="large" block :loading="oidcLoading" :disabled="loading"
+              <t-button v-if="oidcEnabled && !isDesktopRuntime()" theme="default" size="large" block :loading="oidcLoading" :disabled="loading"
                 class="oidc-button" @click="handleOIDCLogin">
                 {{ oidcLoading ? $t('auth.redirectingToOIDC') : oidcLoginText }}
               </t-button>
             </t-form>
+
+            <button v-if="isDesktopRuntime()" class="desktop-server-link" type="button" @click="router.push('/connect')">
+              当前服务：{{ getServiceBaseUrl() }} · 切换
+            </button>
 
             <!-- Features list -->
             <div class="login-features">
@@ -364,7 +368,7 @@ import {
 import { useAuthStore } from '@/stores/auth'
 import { normalizeMainLocale, setI18nLanguage } from '@/i18n'
 import { useI18n } from 'vue-i18n'
-import { getApiBaseUrl } from '@/utils/api-base'
+import { getApiBaseUrl, getServiceBaseUrl, isDesktopRuntime } from '@/utils/api-base'
 
 // Import screenshot images
 import screenshot1 from '@/assets/img/screenshot-1.svg'
@@ -605,7 +609,7 @@ const persistLoginResponse = async (response: any, skipRedirect = false) => {
   router.replace(authStore.hasValidTenant ? '/platform/knowledge-bases' : '/onboarding/workspace')
 }
 
-const getBackendOIDCRedirectURI = () => `${window.location.origin}${getApiBaseUrl()}/api/v1/auth/oidc/callback`
+const getBackendOIDCRedirectURI = () => `${getApiBaseUrl()}/api/v1/auth/oidc/callback`
 
 const loadOIDCConfig = async () => {
   try {

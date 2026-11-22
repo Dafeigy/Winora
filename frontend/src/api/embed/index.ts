@@ -1,5 +1,6 @@
 import { get, post, put, del } from '@/utils/request'
 import { resolveEmbedBaseUrl } from '@/utils/embedBaseUrl'
+import { getPublicServiceBaseUrl } from '@/utils/api-base'
 
 export interface EmbedChannel {
   id: string
@@ -606,7 +607,7 @@ function escapeHtmlAttr(value: string): string {
 
 /** Validate that a base URL is a well-formed http(s) origin; fall back otherwise. */
 function safeBaseUrl(raw?: string): string {
-  const fallback = window.location.origin
+  const fallback = getPublicServiceBaseUrl()
   if (!raw) return fallback
   try {
     const u = new URL(raw, window.location.href)

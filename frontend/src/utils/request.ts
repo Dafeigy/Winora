@@ -2,7 +2,7 @@
 import axios from "axios";
 import { generateRandomString, MAX_FILE_SIZE_MB, MAX_SKILL_BUNDLE_SIZE_MB } from "./index";
 import i18n from '@/i18n'
-import { getApiBaseUrl } from './api-base';
+import { getApiBaseUrl, isDesktopRuntime } from './api-base';
 import { isSkillBundleUploadUrl } from './uploadLimit';
 import { isTimeoutError, uploadTimeoutMs } from './requestTimeouts';
 import {
@@ -16,7 +16,6 @@ export { forceReloginRedirect, refreshAccessTokenShared };
 const t = (key: string) => i18n.global.t(key)
 
 // API基础URL
-const BASE_URL = getApiBaseUrl();
 
 /**
  * Response payload augmented with the HTTP status code.
@@ -55,7 +54,7 @@ function withHttpStatus<T>(data: T, status: number): T {
 
 // 创建Axios实例
 const instance = axios.create({
-  baseURL: BASE_URL, // 使用配置的API基础URL
+  baseURL: getApiBaseUrl(), // Browser keeps Vite's subpath; desktop overrides this per request.
   timeout: 30000, // 请求超时时间
   headers: {
     "Content-Type": "application/json",
@@ -71,6 +70,7 @@ export function getCurrentLanguage(): string {
 
 instance.interceptors.request.use(
   (config) => {
+    if (isDesktopRuntime()) config.baseURL = getApiBaseUrl();
     const existingAuth = config.headers?.Authorization ?? config.headers?.authorization;
     const isEmbedAuth = typeof existingAuth === 'string' && existingAuth.startsWith('Embed ');
     const isEmbedPath = typeof config.url === 'string' && config.url.includes('/api/v1/embed/');

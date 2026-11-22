@@ -1,6 +1,7 @@
 import { onUnmounted, ref, type Ref } from 'vue'
 import { post } from '@/utils/request'
 import { readStoredPtyId, writeStoredPtyId } from '@/utils/sandboxPtyId'
+import { serviceWebSocketURL } from '@/utils/api-base'
 
 export type SandboxTerminalStatus =
   /** 查询到会话沙箱已暂停；唤醒需要用户确认。 */
@@ -37,12 +38,6 @@ const PENDING_OUTPUT_MAX_BYTES = 1024 * 1024
 // 直接关闭连接，而 xterm 的 paste 是整段进 onData 的，粘一段脚本就会掉线。
 // 按字节切片后再发：PTY 是字节流，切在多字节字符中间也会被原样按序重组。
 const INPUT_FRAME_MAX_BYTES = 2048
-
-function resolveWsBase(): string {
-  const base = (import.meta.env.BASE_URL || '/').replace(/\/+$/, '')
-  const protocol = window.location.protocol === 'https:' ? 'wss' : 'ws'
-  return `${protocol}://${window.location.host}${base}`
-}
 
 async function mintTerminalTicket(sessionId: string): Promise<string> {
   const res = await post<{ success?: boolean; data?: { ticket?: string } }>(
@@ -215,7 +210,7 @@ export function useSandboxTerminal(
         query.set('rows', String(pendingGeometry.rows))
       }
       const socket = new WebSocket(
-        `${resolveWsBase()}/api/v1/sessions/${encodeURIComponent(sid)}/sandbox/terminal?${query.toString()}`,
+        `${serviceWebSocketURL(`/api/v1/sessions/${encodeURIComponent(sid)}/sandbox/terminal`)}?${query.toString()}`,
       )
       if (disposed) {
         socket.close()

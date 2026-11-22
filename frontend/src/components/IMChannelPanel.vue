@@ -600,6 +600,7 @@ import {
 import { useChatResourcesStore } from '@/stores/chatResources';
 import type { IMChannel } from '@/api/agent';
 import { useAuthStore } from '@/stores/auth';
+import { getPublicServiceBaseUrl } from '@/utils/api-base'
 import SettingDrawer from '@/components/settings/SettingDrawer.vue';
 import IntegrationsAgentFilter from '@/components/IntegrationsAgentFilter.vue';
 import wecomLogo from '@/assets/img/im/wecom.svg';
@@ -957,7 +958,7 @@ async function loadChannels() {
 }
 
 function getCallbackUrl(channel: IMChannel): string {
-  const base = window.location.origin;
+  const base = getPublicServiceBaseUrl();
   return `${base}/api/v1/im/callback/${channel.id}`;
 }
 

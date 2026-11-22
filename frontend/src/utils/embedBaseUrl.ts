@@ -1,6 +1,9 @@
+import { getPublicServiceBaseUrl, isDesktopRuntime } from './api-base'
+
 /** Resolve the public origin used in embed iframe / widget URLs. */
 export function resolveEmbedBaseUrl(): string {
   if (typeof window === 'undefined') return ''
+  if (isDesktopRuntime()) return getPublicServiceBaseUrl()
   const runtime = (window as Window & { __RUNTIME_CONFIG__?: { EMBED_BASE_URL?: string } }).__RUNTIME_CONFIG__
   const fromRuntime = runtime?.EMBED_BASE_URL?.trim()
   if (fromRuntime) {

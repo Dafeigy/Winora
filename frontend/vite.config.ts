@@ -152,6 +152,7 @@ export default defineConfig({
     },
   },
   server: {
+    watch: { ignored: ['**/src-tauri/**'] },
     port: 5173,
     host: true,
     // 代理配置，用于开发环境

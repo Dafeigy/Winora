@@ -531,6 +531,7 @@ import {
   type TenantInvitation,
 } from '@/api/tenant/invitations'
 import { docsUrl } from '@/utils/docsUrl'
+import { getPublicServiceBaseUrl } from '@/utils/api-base'
 import {
   listAuditLog,
   type AuditLog,
@@ -1323,7 +1324,7 @@ watch(shareLinkPopupVisible, (open) => {
 function absoluteInviteURL(raw: string): string {
   if (!raw) return ''
   if (/^https?:\/\//i.test(raw)) return raw
-  const origin = (typeof window !== 'undefined' && window.location && window.location.origin) || ''
+  const origin = getPublicServiceBaseUrl()
   return raw.startsWith('/') ? origin + raw : origin + '/' + raw
 }
 

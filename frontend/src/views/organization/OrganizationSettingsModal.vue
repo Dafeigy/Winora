@@ -771,6 +771,7 @@ import {
 } from '@/api/organization'
 import { useOrganizationStore } from '@/stores/organization'
 import { useAuthStore } from '@/stores/auth'
+import { getPublicServiceBaseUrl } from '@/utils/api-base'
 import SpaceAvatar from '@/components/SpaceAvatar.vue'
 import agentIconSrc from '@/assets/img/agent.svg'
 import agentIconActiveSrc from '@/assets/img/agent-green.svg'
@@ -1211,7 +1212,7 @@ const isOwnerMember = (member: OrganizationMember): boolean => {
 
 const inviteLink = computed(() => {
   if (!inviteCode.value) return ''
-  return `${window.location.origin}/join?code=${inviteCode.value}`
+  return `${getPublicServiceBaseUrl()}/join?code=${inviteCode.value}`
 })
 
 const inviteValidityOptions = computed(() => [

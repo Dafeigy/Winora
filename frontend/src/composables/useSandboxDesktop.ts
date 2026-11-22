@@ -1,6 +1,7 @@
 import { onUnmounted, ref, type Ref } from 'vue'
 import type RFB from '@novnc/novnc'
 import { post } from '@/utils/request'
+import { serviceWebSocketURL } from '@/utils/api-base'
 
 export type SandboxDesktopStatus =
   | 'idle'
@@ -98,12 +99,6 @@ function attachDesktopClipboard(client: RFB, element: HTMLElement): () => void {
     document.removeEventListener('paste', onPaste, true)
     client.removeEventListener('clipboard', onClipboard)
   }
-}
-
-function resolveWsBase(): string {
-  const base = (import.meta.env.BASE_URL || '/').replace(/\/+$/, '')
-  const protocol = window.location.protocol === 'https:' ? 'wss' : 'ws'
-  return `${protocol}://${window.location.host}${base}`
 }
 
 async function mintDesktopTicket(sessionId: string): Promise<string> {
@@ -245,8 +240,7 @@ export function useSandboxDesktop(
         query.set('agent_source_tenant_id', String(sourceTenant).trim())
       }
     }
-    return `${resolveWsBase()}/api/v1/sessions/${encodeURIComponent(sessionId.value)}` +
-      `/sandbox/desktop?${query.toString()}`
+    return `${serviceWebSocketURL(`/api/v1/sessions/${encodeURIComponent(sessionId.value)}/sandbox/desktop`)}?${query.toString()}`
   }
 
   async function openDesktop() {

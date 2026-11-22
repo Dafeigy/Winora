@@ -9,6 +9,8 @@ import type { DeploymentCapabilityKey } from '@/config/deploymentCapabilities'
 import { MessagePlugin } from 'tdesign-vue-next'
 import i18n from '@/i18n'
 import { normalizeSettingsSection } from '@/config/settingsRoute'
+import { isDesktopRuntime } from '@/utils/api-base'
+import { isServiceConfigured } from '@/utils/desktopConfig'
 import { isToolboxSection, toolboxLocation } from '@/config/toolbox'
 
 /** Lite /桌面 WebView 硬刷新时可能只打开 `/`，用 session 记住上次页面以便恢复 */
@@ -48,6 +50,12 @@ const router = createRouter({
     {
       path: "/",
       redirect: "/platform/knowledge-bases",
+    },
+    {
+      path: "/connect",
+      name: "desktopConnect",
+      component: () => import("../views/auth/DesktopConnect.vue"),
+      meta: { requiresAuth: false, requiresInit: false }
     },
     {
       path: "/login",
@@ -287,6 +295,15 @@ let liteDeepLinkRestoreDone = false
 // 路由守卫：检查认证状态和系统初始化状态
 router.beforeEach(async (to, from, next) => {
   const authStore = useAuthStore()
+
+  if (isDesktopRuntime() && !isServiceConfigured() && to.path !== '/connect') {
+    next('/connect')
+    return
+  }
+  if (to.path === '/connect' && !isDesktopRuntime()) {
+    next('/login')
+    return
+  }
 
   // OIDC 回跳登录结果依赖 App.vue 在挂载后消费 URL hash。
   // 如果这里先按“未登录”拦截到 /login，会导致回调结果没有机会落盘。

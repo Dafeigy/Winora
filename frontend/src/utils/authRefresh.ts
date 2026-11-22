@@ -6,7 +6,7 @@
  * axios interceptor; both planes call {@link refreshAccessTokenShared}.
  */
 
-import { getApiBaseUrl } from './api-base'
+import { frontendBasePath } from './api-base'
 
 const AUTH_STORAGE_KEYS = [
   'weknora_token',
@@ -93,12 +93,12 @@ export function isStreamAuthError(err: unknown): boolean {
 
 export function isEmbedPage(): boolean {
   if (typeof window === 'undefined') return false
-  return window.location.pathname.startsWith(`${getApiBaseUrl()}/embed/`)
+  return window.location.pathname.startsWith(`${frontendBasePath()}/embed/`)
 }
 
 export function redirectToLogin() {
   if (typeof window === 'undefined') return
-  const loginPath = `${getApiBaseUrl()}/login`
+  const loginPath = `${frontendBasePath()}/login`
   if (window.location.pathname === loginPath) return
   if (isEmbedPage()) return
   window.location.href = loginPath

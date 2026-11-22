@@ -147,6 +147,10 @@
             </svg>
           </span>
         </div>
+        <div v-if="isDesktopRuntime()" class="menu-item" :title="getServiceBaseUrl()" @click="router.push('/connect')">
+          <t-icon name="setting" class="menu-icon" />
+          <span>服务连接设置</span>
+        </div>
         <template v-if="!authStore.isLiteMode">
           <div class="menu-divider"></div>
           <div class="menu-item danger" @click="handleLogout">
@@ -235,6 +239,7 @@ import { getRootZoom, rectToCssPx, cssViewportSize } from '@/utils/zoom'
 import { openNewUserGuide } from '@/config/contextualGuides'
 import { SETTINGS_MANAGEMENT_SHORTCUT_MIN_ROLE } from '@/config/settingsAccess'
 import { docsUrl } from '@/utils/docsUrl'
+import { getServiceBaseUrl, isDesktopRuntime } from '@/utils/api-base'
 const { t } = useI18n()
 
 const router = useRouter()

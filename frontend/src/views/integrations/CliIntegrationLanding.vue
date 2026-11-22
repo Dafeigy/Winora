@@ -77,6 +77,7 @@ import { copyWithToast } from '@/utils/clipboard'
 import IntegrationLandingLayout from './IntegrationLandingLayout.vue'
 import IntegrationExternalCta from './IntegrationExternalCta.vue'
 import { buildCLIConnectCommand } from './cliIntegration'
+import { getPublicServiceBaseUrl } from '@/utils/api-base'
 
 const { apiBaseUrlDisplay } = useApiBaseUrlDisplay()
 const steps = computed(() => [
@@ -84,7 +85,7 @@ const steps = computed(() => [
     key: 'install',
     command: 'git clone https://github.com/Tencent/WeKnora.git\ncd WeKnora/cli\ngo build -o weknora .\nexport PATH="$PWD:$PATH"',
   },
-  { key: 'connect', command: buildCLIConnectCommand(apiBaseUrlDisplay.value, window.location.origin) },
+  { key: 'connect', command: buildCLIConnectCommand(apiBaseUrlDisplay.value, getPublicServiceBaseUrl()) },
   { key: 'verify', command: 'weknora doctor\nweknora kb list' },
 ])
 const examples = [

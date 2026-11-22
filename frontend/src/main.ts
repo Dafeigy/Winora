@@ -20,6 +20,9 @@ import { initFont } from "@/composables/useFont";
 import { installTDesignIconOfflineGuard } from "@/utils/tdesign-icon-offline";
 import { installAutofillGuard } from "@/utils/disable-autofill";
 import { useAuthStore } from "@/stores/auth";
+import { initializeDesktopConfig } from "@/utils/desktopConfig";
+import { isServiceConfigured } from "@/utils/desktopConfig";
+import { isDesktopRuntime } from "@/utils/api-base";
 
 // 必须在 Vue 组件挂载之前执行，避免 tdesign-icons 运行时请求 tdesign.gtimg.com
 installTDesignIconOfflineGuard();
@@ -28,6 +31,7 @@ initTheme();
 initFont();
 
 async function bootstrap() {
+  await initializeDesktopConfig();
   const app = createApp(App);
 
   // 全局错误处理：捕获未处理的组件错误，防止白屏
@@ -48,7 +52,7 @@ async function bootstrap() {
   // Capabilities (can_create_tenant, auto_accept_invitation) are not cached
   // in localStorage — reconcile once before first paint when a session exists.
   const authStore = useAuthStore();
-  if (localStorage.getItem("weknora_token")) {
+  if (localStorage.getItem("weknora_token") && isServiceConfigured()) {
     try {
       await authStore.refreshFromAuthMe();
     } catch {
@@ -58,6 +62,19 @@ async function bootstrap() {
 
   app.use(router);
   app.use(i18n);
+
+  if (isDesktopRuntime()) {
+    const { openUrl } = await import('@tauri-apps/plugin-opener');
+    document.addEventListener('click', (event) => {
+      const anchor = (event.target as Element | null)?.closest<HTMLAnchorElement>('a[href]');
+      if (!anchor) return;
+      const target = new URL(anchor.href, window.location.href);
+      if (!['http:', 'https:', 'mailto:'].includes(target.protocol)) return;
+      if (target.protocol !== 'mailto:' && target.origin === window.location.origin) return;
+      event.preventDefault();
+      void openUrl(target.toString());
+    }, true);
+  }
 
   // 等首屏路由（含导航守卫、Lite 自动登录）完成后再挂载，避免先闪默认页再跳转
   await router.isReady();

@@ -1,6 +1,8 @@
 # Tauri 2 远端服务桌面端开发方案
 
-状态：待实施。日期：2026-11-20。
+状态：第一阶段已实现，SSO 与发布验证待完成。更新：2026-11-22。
+
+实现记录：`frontend/src-tauri/` 已建立 Tauri 2 工程，复用 Vite `dist`，提供 `npm run desktop:dev` / `npm run desktop:build`。桌面端首次启动进入服务连接页，使用 Tauri Store 保存公开服务 BASEURL；开发构建默认 `http://localhost`，发布构建可通过 `VITE_DESKTOP_DEFAULT_SERVICE_URL` 提供可修改的默认值。连接检测验证 `/health` 与 JSON 格式的 `/api/v1/auth/config`。HTTP、SSE、WebSocket 和受保护文件请求已支持远端 BASEURL；切换服务会清除登录凭据及租户状态。OIDC/OAuth 系统浏览器回跳、受保护文件跨域 cookie、桌面端 Windows/macOS 安装包实测仍未完成，不能视作完整 SSO 或发行验收。Windows 窗口最小宽度为 480px，以便触发前端已有的窄屏断点。
 
 ## 1. 已确认的范围
 
